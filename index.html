@@ -98,10 +98,10 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 <div class="wrap">
   <section class="card stage" aria-label="What the band hears and plays">
     <div class="readout">
-      <div><span class="lbl">Chord</span><b id="chord">–</b></div>
+      <div><span class="lbl">Chord</span><b id="chord">-</b></div>
       <div class="nums">
-        <div><span class="lbl">Tempo</span><b id="bpm">–</b><span class="u">BPM</span></div>
-        <div><span class="lbl">Key</span><b id="key">–</b></div>
+        <div><span class="lbl">Tempo</span><b id="bpm">-</b><span class="u">BPM</span></div>
+        <div><span class="lbl">Key</span><b id="key">-</b></div>
       </div>
     </div>
     <p id="prog"></p>
@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 {
 const $=s=>document.querySelector(s);
 const NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const cname=c=>c==null?'–':NAMES[c>>1]+(c&1?'m':'');
+const cname=c=>c==null?'-':NAMES[c>>1]+(c&1?'m':'');
 
 /* ---------- settings ---------- */
 const S={style:'rock',vol:{drums:.9,bass:.8,keys:.45},on:{drums:true,bass:true,keys:true},cm:'follow',loopBars:4,clipBars:'4',nudge:0,dyn:true,fills:true};
@@ -253,7 +253,7 @@ function tempo(e,fps){
 const MAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MIN=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
 function corr(a,b){const ma=a.reduce((x,y)=>x+y)/12,mb=b.reduce((x,y)=>x+y)/12;let n=0,da=0,db=0;for(let i=0;i<12;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return n/Math.sqrt(da*db+1e-12)}
 function keyOf(ch){let best=-2,k=null;for(let r=0;r<12;r++)for(const m of[0,1]){const pr=m?MIN:MAJ,rot=[];for(let i=0;i<12;i++)rot[i]=pr[(i-r+12)%12];const c=corr(ch,rot);if(c>best){best=c;k=r*2+m}}return k}
-const keyName=k=>k==null?'–':NAMES[k>>1]+(k&1?' minor':' major');
+const keyName=k=>k==null?'-':NAMES[k>>1]+(k&1?' minor':' major');
 const TPL=[];for(let r=0;r<12;r++)for(const m of[0,1]){const t=new Float32Array(12);t[r]=1;t[(r+(m?3:4))%12]=.8;t[(r+7)%12]=.8;const n=Math.hypot(...t);TPL.push(t.map(v=>v/n))}
 function diatonic(k,c){if(k==null)return false;const t=k>>1,r=((c>>1)-t+12)%12,m=c&1;
   return k&1?[[0,1],[3,0],[5,1],[7,1],[7,0],[8,0],[10,0]].some(([a,b])=>a===r&&b===m):[[0,0],[2,1],[4,1],[5,0],[7,0],[9,1],[10,0]].some(([a,b])=>a===r&&b===m)}
@@ -595,7 +595,7 @@ function renderTakes(){
   for(const t of rec.takes){
     if(!t.url)t.url=URL.createObjectURL(t.blob);
     const li=document.createElement('li'),b=document.createElement('b'),sm=document.createElement('small'),au=document.createElement('audio'),row=document.createElement('div');
-    b.textContent=t.name;sm.textContent=[t.when,fmt(t.dur),t.bpm!=='–'?t.bpm+' BPM':'',t.key!=='–'?t.key:''].filter(Boolean).join(' · ');
+    b.textContent=t.name;sm.textContent=[t.when,fmt(t.dur),!/^[-–]$/.test(t.bpm)?t.bpm+' BPM':'',!/^[-–]$/.test(t.key)?t.key:''].filter(Boolean).join(' · ');
     au.controls=true;au.preload='metadata';au.src=t.url;row.className='row';
     if(canSave()){const sv=document.createElement('button');sv.textContent='Save';sv.onclick=()=>saveTake(t,sv);row.appendChild(sv)}
     const del=document.createElement('button');del.textContent='Delete';
